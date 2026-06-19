@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IQC Generator</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#000;
+color:white;
+padding:20px;
+text-align:center;
+}
+
+.title{
+font-size:30px;
+font-weight:bold;
+margin-bottom:20px;
+}
+
+.container{
+position:relative;
+display:inline-block;
+width:340px;
+max-width:100%;
+border:2px solid white;
+border-radius:20px;
+overflow:hidden;
+}
+
+#preview{
+width:100%;
+display:block;
+}
+
+#bubbleText{
+position:absolute;
+left:15px;
+top:265px;
+width:250px;
+min-height:40px;
+font-size:18px;
+font-weight:500;
+line-height:1.2;
+text-align:left;
+word-break:break-word;
+z-index:9999;
+color:#000 !important;
+-webkit-text-fill-color:#000 !important;
+}
+
+input{
+width:320px;
+max-width:90%;
+padding:14px;
+margin-top:20px;
+border:2px solid white;
+border-radius:14px;
+background:#111;
+color:white;
+outline:none;
+}
+
+button{
+padding:12px 20px;
+margin:4px;
+background:#111;
+color:white;
+border:2px solid white;
+border-radius:12px;
+cursor:pointer;
+}
+
+button:active{
+transform:scale(.95);
+}
+</style>
+</head>
+<body>
+
+<div class="title">IQC GENERATOR</div>
+
+<div class="container" id="capture">
+<img
+id="preview"
+crossorigin="anonymous"
+src="https://i.imgur.com/ZH9VkCT.jpeg">
+
+<div id="bubbleText">[text]</div>
+</div>
+
+<br>
+
+<input id="input" placeholder="Masukkan teks">
+
+<br>
+
+<button onclick="buat()">Buat</button>
+<button onclick="kecil()">-</button>
+<button onclick="besar()">+</button>
+
+<br>
+
+<button onclick="up()">⬆</button><br>
+<button onclick="left()">⬅</button>
+<button onclick="right()">➡</button><br>
+<button onclick="down()">⬇</button>
+
+<br>
+
+<button onclick="downloadPNG()">Download</button>
+<button onclick="window.location.href='tools.html'">← Back</button>
+
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+<script>
+const bubble=document.getElementById("bubbleText");
+const input=document.getElementById("input");
+
+let size=18;
+let x=15;
+let y=265;
+
+function updatePos(){
+bubble.style.left=x+"px";
+bubble.style.top=y+"px";
+bubble.style.color="#000";
+}
+
+function buat(){
+bubble.innerText=input.value || "[text]";
+bubble.style.color="#000";
+}
+
+function kecil(){
+size--;
+if(size<10) size=10;
+bubble.style.fontSize=size+"px";
+}
+
+function besar(){
+size++;
+if(size>40) size=40;
+bubble.style.fontSize=size+"px";
+}
+
+function left(){x-=5;updatePos();}
+function right(){x+=5;updatePos();}
+function up(){y-=5;updatePos();}
+function down(){y+=5;updatePos();}
+
+function downloadPNG(){
+html2canvas(document.getElementById("capture"),{
+scale:4,
+useCORS:true,
+allowTaint:false
+}).then(canvas=>{
+const a=document.createElement("a");
+a.download="iqc.png";
+a.href=canvas.toDataURL("image/png");
+a.click();
+}).catch(err=>{
+alert("Gagal download: kemungkinan image kena CORS");
+console.log(err);
+});
+}
+
+updatePos();
+</script>
+
+</body>
+</html>

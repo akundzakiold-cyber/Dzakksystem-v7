@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loading</title>
+
+<style>
+body{
+margin:0;
+background:black;
+overflow:hidden;
+font-family:Arial;
+}
+
+/* START SCREEN */
+#start{
+position:fixed;
+width:100vw;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+background:black;
+z-index:10;
+cursor:pointer;
+text-align:center;
+padding:20px;
+}
+
+/* VIDEO FULLSCREEN */
+video{
+position:fixed;
+width:100vw;
+height:100vh;
+object-fit:cover;
+}
+
+/* SKIP */
+#skip{
+position:fixed;
+top:20px;
+right:20px;
+padding:10px 14px;
+border:1px solid white;
+background:rgba(0,0,0,.5);
+color:white;
+border-radius:10px;
+cursor:pointer;
+z-index:5;
+}
+</style>
+</head>
+
+<body>
+
+<!-- TAP SCREEN -->
+<div id="start">
+TEKAN LAYAR UNTUK LANJUT
+</div>
+
+<!-- VIDEO -->
+<video id="vid" playsinline>
+<source src="https://files.catbox.moe/oggy6w.mp4" type="video/mp4">
+</video>
+
+<!-- SKIP -->
+<button id="skip" onclick="next()">Skip</button>
+
+<script>
+
+const vid = document.getElementById("vid");
+const start = document.getElementById("start");
+
+const NEXT = "base.html";
+
+// awalnya video diam dulu
+vid.muted = true;
+
+// saat user tap
+start.onclick = async () => {
+start.style.display = "none";
+
+try{
+vid.muted = false; // nyalain suara setelah interaksi
+await vid.play();
+}catch(e){
+console.log("gagal play");
+}
+};
+
+// pindah halaman
+function next(){
+vid.pause();
+window.location.href = NEXT;
+}
+
+// kalau video habis
+vid.onended = () => {
+next();
+};
+
+</script>
+
+</body>
+</html>

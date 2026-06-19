@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brat Generator</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+min-height:100vh;
+background:linear-gradient(180deg,#0f0f0f,#181818);
+color:white;
+display:flex;
+justify-content:center;
+padding:20px;
+}
+
+.container{
+width:100%;
+max-width:420px;
+}
+
+h1{
+text-align:center;
+color:white;
+margin-bottom:20px;
+letter-spacing:2px;
+text-shadow:0 0 12px rgba(223,255,0,.5);
+}
+
+.preview-box{
+background:#181818;
+padding:15px;
+border-radius:20px;
+border:1px solid rgba(223,255,0,.25);
+box-shadow:0 0 20px rgba(223,255,0,.08);
+margin-bottom:18px;
+}
+
+#preview{
+width:100%;
+aspect-ratio:1/1;
+background:white;
+border-radius:16px;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:22px;
+overflow:hidden;
+}
+
+#bratText{
+width:100%;
+color:black;
+font-weight:900;
+font-size:55px;
+line-height:1;
+word-break:break-word;
+text-align:left;
+}
+
+textarea{
+width:100%;
+height:110px;
+resize:none;
+padding:14px;
+border:none;
+outline:none;
+border-radius:14px;
+background:#101010;
+color:white;
+border:1px solid rgba(223,255,0,.2);
+margin-bottom:15px;
+}
+
+.buttons{
+display:flex;
+gap:10px;
+}
+
+button{
+flex:1;
+padding:14px;
+border:none;
+border-radius:14px;
+font-weight:bold;
+cursor:pointer;
+transition:.2s;
+}
+
+.generate{
+background:white;
+color:black;
+}
+
+.download{
+background:#252525;
+color:white;
+}
+
+.back{
+background:#252525;
+color:#aaa;
+}
+
+button:active{
+transform:scale(.97);
+}
+
+.tutorial{
+margin-top:18px;
+background:#181818;
+padding:18px;
+border-radius:16px;
+border:1px solid rgba(223,255,0,.15);
+line-height:1.8;
+color:#ccc;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>BRAT GENERATOR</h1>
+
+<div class="preview-box">
+<div id="preview">
+<div id="bratText">ketik sesuatu</div>
+</div>
+</div>
+
+<textarea id="inputText" placeholder="Masukkan teks..."></textarea>
+
+<div class="buttons">
+<button class="generate" onclick="generateText()">Generate</button>
+<button class="download" onclick="downloadImage()">Download</button>
+<button class="back" onclick="window.location.href='tools.html'">Back</button>
+</div>
+
+<div class="tutorial">
+<b>Cara Pakai:</b><br><br>
+• Masukkan teks<br>
+• Preview otomatis berubah<br>
+• Tekan Download untuk simpan
+</div>
+</div>
+
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+<script>
+const input=document.getElementById("inputText");
+const brat=document.getElementById("bratText");
+
+function generateText(){
+const text=input.value.trim();
+brat.innerText=text || "ketik sesuatu";
+
+let panjang=brat.innerText.length;
+
+if(panjang<=10){
+brat.style.fontSize="55px";
+}
+else if(panjang<=20){
+brat.style.fontSize="45px";
+}
+else if(panjang<=40){
+brat.style.fontSize="35px";
+}
+else if(panjang<=70){
+brat.style.fontSize="28px";
+}
+else{
+brat.style.fontSize="22px";
+}
+}
+
+input.addEventListener("input",generateText);
+
+function downloadImage(){
+html2canvas(document.getElementById("preview"),{
+scale:4
+}).then(canvas=>{
+const a=document.createElement("a");
+a.download="brat-generator.png";
+a.href=canvas.toDataURL("image/png");
+a.click();
+});
+}
+</script>
+
+</body>
+</html>

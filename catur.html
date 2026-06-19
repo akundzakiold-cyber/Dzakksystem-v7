@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dzakk Chess Ultimate</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#050505;
+color:white;
+min-height:100vh;
+padding:16px;
+display:flex;
+flex-direction:column;
+align-items:center;
+}
+
+.banner{
+width:min(95vw,420px);
+border-radius:18px;
+overflow:hidden;
+margin-bottom:16px;
+border:1px solid rgba(255,255,255,.15);
+box-shadow:0 0 20px rgba(255,255,255,.08);
+}
+
+.banner img{
+width:100%;
+display:block;
+}
+
+.title{
+font-size:28px;
+font-weight:bold;
+margin-bottom:12px;
+text-align:center;
+}
+
+#turnText{
+font-weight:bold;
+margin-bottom:12px;
+}
+
+.board{
+display:grid;
+grid-template-columns:repeat(8,1fr);
+width:min(95vw,420px);
+aspect-ratio:1/1;
+border:3px solid white;
+border-radius:8px;
+overflow:hidden;
+}
+
+.cell{
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:clamp(22px,6vw,38px);
+cursor:pointer;
+user-select:none;
+}
+
+.white{
+background:#e8e8e8;
+color:black;
+}
+
+.black{
+background:#444;
+color:white;
+}
+
+.selected{
+outline:3px solid yellow;
+z-index:2;
+}
+
+.valid{
+box-shadow:inset 0 0 0 3px lime;
+}
+
+.controls{
+display:flex;
+gap:10px;
+margin-top:15px;
+}
+
+button{
+padding:12px 18px;
+border:none;
+border-radius:12px;
+background:white;
+color:black;
+font-weight:bold;
+cursor:pointer;
+}
+
+.log-box{
+margin-top:16px;
+width:min(95vw,420px);
+background:#111;
+padding:14px;
+border-radius:16px;
+max-height:180px;
+overflow-y:auto;
+}
+
+.log-title{
+font-weight:bold;
+margin-bottom:8px;
+}
+
+.log{
+font-size:14px;
+margin-bottom:5px;
+color:#ccc;
+}
+</style>
+</head>
+<body>
+
+<div class="banner">
+<img src="https://i.imgur.com/VdVIenQ.jpeg">
+</div>
+
+<div class="title">Dzakk Chess Ultimate</div>
+
+<div id="turnText">Giliran: Putih</div>
+
+<div class="board" id="board"></div>
+
+<div class="controls">
+<button onclick="resetGame()">Reset</button>
+<button onclick="window.location.href='games.html'">Back</button>
+</div>
+
+<div class="log-box">
+<div class="log-title">Log Game</div>
+<div id="logs"></div>
+</div>
+
+<script>
+const board=document.getElementById("board");
+const logs=document.getElementById("logs");
+const turnText=document.getElementById("turnText");
+
+let turn="white";
+let selected=null;
+let possibleMoves=[];
+
+const initialBoard=[
+["♜","♞","♝","♛","♚","♝","♞","♜"],
+["♟","♟","♟","♟","♟","♟","♟","♟"],
+["","","","","","","",""],
+["","","","","","","",""],
+["","","","","","","",""],
+["","","","","","","",""],
+["♙","♙","♙","♙","♙","♙","♙","♙"],
+["♖","♘","♗","♕","♔","♗","♘","♖"]
+];
+
+let gameBoard=JSON.parse(JSON.stringify(initialBoard));
+
+const moved={
+whiteKing:false,
+blackKing:false,
+whiteRookLeft:false,
+whiteRookRight:false,
+blackRookLeft:false,
+blackRookRight:false
+};
+
+function addLog(text){
+const div=document.createElement("div");
+div.className="log";
+div.innerText=text;
+logs.prepend(div);
+}
+
+function getPieceColor(piece){
+if("♙♖♘♗♕♔".includes(piece)) return "white";
+if("♟♜♞♝♛♚".includes(piece)) return "black";
+return null;
+}
+function renderBoard(){
+board.innerHTML="";
+
+let rows=[0,1,2,3,4,5,6,7];
+let cols=[0,1,2,3,4,5,6,7];
+
+if(turn==="black"){
+rows.reverse();
+cols.reverse();
+}
+
+for(let row of rows){
+for(let col of cols){
+
+const cell=document.createElement("div");
+cell.className="cell "+((row+col)%2===0?"white":"black");
+
+if(selected && selected.row===row && selected.col===col){
+cell.classList.add("selected");
+}
+
+for(let move of possibleMoves){
+if(move.row===row && move.col===col){
+cell.classList.add("valid");
+}
+}
+
+cell.innerText=gameBoard[row][col];
+cell.onclick=()=>handleCellClick(row,col);
+
+board.appendChild(cell);
+
+}
+}
+}
+
+function clearSelection(){
+selected=null;
+possibleMoves=[];
+}
+
+function handleCellClick(row,col){
+const piece=gameBoard[row][col];
+
+if(selected===null){
+
+if(piece==="") return;
+
+if(getPieceColor(piece)!==turn){
+addLog("Bukan giliran lu 🗿");
+return;
+}
+
+selected={row,col};
+possibleMoves=getPossibleMoves(row,col);
+renderBoard();
+return;
+}
+
+for(let move of possibleMoves){
+if(move.row===row && move.col===col){
+movePiece(selected.row,selected.col,row,col);
+clearSelection();
+turn=turn==="white"?"black":"white";
+turnText.innerText=
+"Giliran: "+(turn==="white"?"Putih":"Hitam");
+renderBoard();
+return;
+}
+}
+
+if(piece!=="" && getPieceColor(piece)===turn){
+selected={row,col};
+possibleMoves=getPossibleMoves(row,col);
+renderBoard();
+return;
+}
+
+clearSelection();
+renderBoard();
+}
+function insideBoard(r,c){
+return r>=0 && r<8 && c>=0 && c<8;
+}
+
+function pushMove(moves,r,c,color){
+if(!insideBoard(r,c)) return false;
+
+const target=gameBoard[r][c];
+
+if(target===""){
+moves.push({row:r,col:c});
+return true;
+}
+
+if(getPieceColor(target)!==color){
+moves.push({row:r,col:c});
+}
+
+return false;
+}
+
+function getPossibleMoves(row,col){
+const piece=gameBoard[row][col];
+const color=getPieceColor(piece);
+const moves=[];
+
+if(piece==="♙" || piece==="♟"){
+const dir=color==="white"?-1:1;
+const start=color==="white"?6:1;
+
+if(insideBoard(row+dir,col) && gameBoard[row+dir][col]===""){
+moves.push({row:row+dir,col});
+
+if(row===start && gameBoard[row+dir*2][col]===""){
+moves.push({row:row+dir*2,col});
+}
+}
+
+for(let dc of [-1,1]){
+let nr=row+dir;
+let nc=col+dc;
+if(insideBoard(nr,nc)){
+let target=gameBoard[nr][nc];
+if(target!=="" && getPieceColor(target)!==color){
+moves.push({row:nr,col:nc});
+}
+}
+}
+}
+
+else if(piece==="♖" || piece==="♜"){
+const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+for(let [dr,dc] of dirs){
+let r=row+dr,c=col+dc;
+while(pushMove(moves,r,c,color)){
+r+=dr;c+=dc;
+}
+}
+}
+
+else if(piece==="♗" || piece==="♝"){
+const dirs=[[1,1],[1,-1],[-1,1],[-1,-1]];
+for(let [dr,dc] of dirs){
+let r=row+dr,c=col+dc;
+while(pushMove(moves,r,c,color)){
+r+=dr;c+=dc;
+}
+}
+}
+
+else if(piece==="♘" || piece==="♞"){
+const jumps=[
+[2,1],[2,-1],[-2,1],[-2,-1],
+[1,2],[1,-2],[-1,2],[-1,-2]
+];
+
+for(let [dr,dc] of jumps){
+pushMove(moves,row+dr,col+dc,color);
+}
+}
+
+else if(piece==="♕" || piece==="♛"){
+const dirs=[
+[1,0],[-1,0],[0,1],[0,-1],
+[1,1],[1,-1],[-1,1],[-1,-1]
+];
+
+for(let [dr,dc] of dirs){
+let r=row+dr,c=col+dc;
+while(pushMove(moves,r,c,color)){
+r+=dr;c+=dc;
+}
+}
+}
+
+else if(piece==="♔" || piece==="♚"){
+for(let dr=-1;dr<=1;dr++){
+for(let dc=-1;dc<=1;dc++){
+if(dr!==0 || dc!==0){
+pushMove(moves,row+dr,col+dc,color);
+}
+}
+}
+}
+
+return moves;
+}
+
+function movePiece(fr,fc,tr,tc){
+const moving=gameBoard[fr][fc];
+const target=gameBoard[tr][tc];
+
+if(target!==""){
+addLog(moving+" makan "+target);
+}else{
+addLog(moving+" pindah");
+}
+
+gameBoard[tr][tc]=moving;
+gameBoard[fr][fc]="";
+}
+function findKing(color){
+const king=color==="white" ? "♔" : "♚";
+
+for(let r=0;r<8;r++){
+for(let c=0;c<8;c++){
+if(gameBoard[r][c]===king){
+return {row:r,col:c};
+}
+}
+}
+return null;
+}
+
+function isCheck(color){
+const king=findKing(color);
+if(!king) return false;
+
+const enemy=color==="white" ? "black" : "white";
+
+for(let r=0;r<8;r++){
+for(let c=0;c<8;c++){
+const piece=gameBoard[r][c];
+if(piece!=="" && getPieceColor(piece)===enemy){
+const moves=getPossibleMoves(r,c);
+for(let move of moves){
+if(move.row===king.row && move.col===king.col){
+return true;
+}
+}
+}
+}
+}
+
+return false;
+}
+
+function hasAnyLegalMove(color){
+for(let r=0;r<8;r++){
+for(let c=0;c<8;c++){
+
+const piece=gameBoard[r][c];
+if(piece==="" || getPieceColor(piece)!==color) continue;
+
+const moves=getPossibleMoves(r,c);
+
+if(moves.length>0) return true;
+}
+}
+return false;
+}
+
+function checkGameState(){
+if(isCheck(turn)){
+addLog("SKAK!");
+
+if(!hasAnyLegalMove(turn)){
+addLog("SKAK MAT!");
+alert("Checkmate! "+(turn==="white"?"Hitam":"Putih")+" menang!");
+}
+}
+}
+
+function resetGame(){
+gameBoard=JSON.parse(JSON.stringify(initialBoard));
+turn="white";
+selected=null;
+possibleMoves=[];
+turnText.innerText="Giliran: Putih";
+logs.innerHTML="";
+renderBoard();
+}
+
+const oldMovePiece=movePiece;
+movePiece=function(fr,fc,tr,tc){
+oldMovePiece(fr,fc,tr,tc);
+checkGameState();
+};
+
+renderBoard();
+</script>
+</body>
+</html>

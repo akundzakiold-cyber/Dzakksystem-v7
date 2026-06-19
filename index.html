@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DzakkSystem V6</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:radial-gradient(circle at top left,#333 0%,#111 35%,#000 85%);
+    overflow:hidden;
+}
+
+body::before{
+    content:"";
+    position:absolute;
+    width:300px;
+    height:300px;
+    background:white;
+    opacity:.05;
+    filter:blur(150px);
+    top:-100px;
+    left:-80px;
+}
+
+/* Popup */
+.popup{
+    position:fixed;
+    top:25px;
+    left:50%;
+    transform:translateX(-50%) translateY(-100px);
+    background:white;
+    color:black;
+    padding:16px 28px;
+    border-radius:18px;
+    font-weight:bold;
+    opacity:0;
+    z-index:99999;
+    transition:.35s ease;
+    box-shadow:0 10px 30px rgba(0,0,0,.4);
+    pointer-events:none;
+}
+
+.popup.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+}
+
+/* Login box */
+.login-box{
+    width:360px;
+    padding:28px;
+    border-radius:32px;
+    background:rgba(255,255,255,.06);
+    backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,.18);
+    text-align:center;
+    box-shadow:0 0 35px rgba(255,255,255,.05);
+}
+
+.banner{
+    width:180px;
+    height:180px;
+    object-fit:cover;
+    border-radius:20px;
+    margin:0 auto 20px;
+    display:block;
+    border:2px solid rgba(255,255,255,.4);
+}
+
+.title{
+    color:white;
+    font-size:30px;
+    font-weight:bold;
+}
+
+.subtitle{
+    color:#ccc;
+    font-size:14px;
+    letter-spacing:4px;
+    margin:8px 0 24px;
+}
+
+input{
+    width:100%;
+    padding:15px;
+    margin-bottom:14px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.05);
+    color:white;
+    outline:none;
+}
+
+input::placeholder{
+    color:#aaa;
+}
+
+input:focus{
+    border-color:white;
+}
+
+button{
+    width:100%;
+    padding:15px;
+    border:2px solid white;
+    border-radius:16px;
+    background:black;
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.25s;
+}
+
+button:hover{
+    background:white;
+    color:black;
+}
+</style>
+</head>
+<body>
+
+<div class="popup" id="popup"></div>
+
+<div class="login-box">
+    <img class="banner" src="https://i.ibb.co/Jww9MXnL/itaiyo.jpg" alt="Banner">
+
+    <div class="title">DzakkSystem V6</div>
+    <div class="subtitle">WELCOME</div>
+
+    <input id="user" type="text" placeholder="User">
+    <input id="pass" type="password" placeholder="Password">
+
+    <button onclick="login()">Masuk</button>
+</div>
+
+<script>
+function showPopup(text){
+    const popup = document.getElementById("popup");
+    popup.innerText = text;
+    popup.classList.add("show");
+
+    setTimeout(()=>{
+        popup.classList.remove("show");
+    },1500);
+}
+
+function login(){
+    const user = document.getElementById("user").value;
+    const pass = document.getElementById("pass").value;
+
+    if(user === "dzak177" && pass === "07012013"){
+        localStorage.setItem("ownerLogin","true");
+        localStorage.setItem("ownerName", user);
+
+        showPopup("Selamat datang!!, Owner.");
+
+        setTimeout(()=>{
+            window.location.href="load.html";
+        },1400);
+    } else {
+        showPopup("Akses ditolak.");
+    }
+}
+</script>
+
+</body>
+</html>

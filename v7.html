@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DzakkSystem V7</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+background:#061a35;
+color:white;
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding-bottom:80px;
+}
+
+.panel{
+width:95%;
+max-width:450px;
+background:#0b274d;
+padding:20px;
+border-radius:22px;
+box-shadow:0 0 25px rgba(0,150,255,.35);
+}
+
+/* BANNER */
+.banner-wrap{
+position:relative;
+margin-bottom:15px;
+}
+
+.banner{
+width:100%;
+height:160px;
+object-fit:cover;
+border-radius:18px;
+border:1px solid rgba(255,255,255,.2);
+}
+
+.banner-title{
+position:absolute;
+top:10px;
+left:12px;
+font-size:20px;
+font-weight:bold;
+}
+
+.banner-title .dzakk{color:blue;}
+.banner-title .system{color:black;margin-left:4px;}
+
+.banner-sub{
+position:absolute;
+bottom:10px;
+left:12px;
+font-size:14px;
+color:#cfe6ff;
+opacity:.9;
+}
+
+/* CAMERA */
+video{
+width:100%;
+border-radius:16px;
+background:black;
+}
+
+.title{
+text-align:center;
+margin:10px 0;
+font-size:18px;
+font-weight:bold;
+}
+
+/* BUTTONS */
+.grid{
+display:flex;
+justify-content:space-between;
+gap:12px;
+margin-top:15px;
+}
+
+.btn{
+width:70px;
+height:70px;
+border-radius:50%;
+border:none;
+background:#0d6efd;
+display:flex;
+align-items:center;
+justify-content:center;
+cursor:pointer;
+box-shadow:0 0 18px rgba(13,110,253,.6);
+transition:.2s;
+}
+
+.btn:active{transform:scale(.9);}
+
+.btn svg{
+width:28px;
+height:28px;
+fill:white;
+}
+
+input{
+width:100%;
+margin-top:12px;
+padding:12px;
+border-radius:12px;
+border:none;
+outline:none;
+background:#06264d;
+color:white;
+border:1px solid rgba(255,255,255,.2);
+}
+
+.small-text{
+font-size:12px;
+opacity:.7;
+margin-top:6px;
+text-align:center;
+}
+
+.home-btn{
+width:100%;
+margin-top:15px;
+padding:12px;
+border:none;
+border-radius:14px;
+background:#0d6efd;
+color:white;
+font-weight:bold;
+cursor:pointer;
+box-shadow:0 0 15px rgba(13,110,253,.5);
+}
+
+/* NAVBAR */
+.bottom-nav{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+display:flex;
+background:#0b274d;
+border-top:1px solid rgba(255,255,255,.15);
+padding:10px 0;
+z-index:9999;
+}
+
+.nav-item{
+flex:1;
+text-align:center;
+font-size:11px;
+color:#7aa7ff;
+cursor:pointer;
+}
+
+.nav-item svg{
+width:22px;
+height:22px;
+fill:#7aa7ff;
+display:block;
+margin:0 auto 4px;
+}
+
+/* TOAST */
+.toast{
+position:fixed;
+bottom:85px;
+left:50%;
+transform:translateX(-50%);
+background:rgba(0,0,0,.85);
+padding:10px 16px;
+border-radius:12px;
+border:1px solid rgba(255,255,255,.2);
+font-size:13px;
+opacity:0;
+transition:.2s;
+pointer-events:none;
+}
+
+.toast.show{opacity:1;}
+</style>
+</head>
+
+<body>
+
+<div class="panel">
+
+<!-- BANNER -->
+<div class="banner-wrap">
+<video class="banner" autoplay muted loop playsinline>
+<source src="https://files.catbox.moe/t97egi.mp4">
+</video>
+
+<div class="banner-title">
+<span class="dzakk">Dzakk</span><span class="system">System</span>
+</div>
+
+<div class="banner-sub">Uji Coba V7</div>
+</div>
+
+<div class="title">CONTROL CENTER</div>
+
+<!-- CAMERA -->
+<video id="video" autoplay playsinline></video>
+
+<div class="grid">
+
+<button class="btn" onclick="startCamera()">
+<svg viewBox="0 0 24 24"><path d="M20 5h-3l-2-2H9L7 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/></svg>
+</button>
+
+<button class="btn" onclick="toggleFlash()">
+<svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
+</button>
+
+<button class="btn" onclick="toggleStrobe()">
+<svg viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+</button>
+
+</div>
+
+<input id="speed" type="number" placeholder="Kecepatan strobo (min 50ms)">
+
+<div class="small-text">
+Jangan dibawah 50ms, nanti HP lu cosplay jadi setrika
+</div>
+
+<button class="home-btn" onclick="location.href='base.html'">
+BACK HOME
+</button>
+
+</div>
+
+<!-- NAVBAR -->
+<div class="bottom-nav">
+
+<div class="nav-item" onclick="navMsg()">
+<svg viewBox="0 0 24 24"><path d="M12 3L2 12h3v9h5v-6h4v6h5v-9h3z"/></svg>
+<div>Home</div>
+</div>
+
+<div class="nav-item" onclick="navMsg()">
+<svg viewBox="0 0 24 24"><path d="M4 13h16v2H4zM4 7h16v2H4z"/></svg>
+<div>Tools</div>
+</div>
+
+<div class="nav-item" onclick="navMsg()">
+<svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9.5-8 10-4.5-.5-8-5-8-10V6l8-4z"/></svg>
+<div>Tabungan</div>
+</div>
+
+<div class="nav-item" onclick="navMsg()">
+<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/></svg>
+<div>Control</div>
+</div>
+
+<div class="nav-item" onclick="navMsg()">
+<svg viewBox="0 0 24 24"><path d="M12 2a6 6 0 0 0-6 6v4H4v10h16V12h-2V8a6 6 0 0 0-6-6z"/></svg>
+<div>Device</div>
+</div>
+
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast">Ini belum tersedia saat ini</div>
+
+<script>
+
+let stream;
+let track;
+let flashOn = false;
+let strobe = false;
+let strobeInterval;
+
+async function startCamera(){
+try{
+stream = await navigator.mediaDevices.getUserMedia({
+video:{facingMode:{ideal:"environment"}}
+});
+document.getElementById("video").srcObject = stream;
+track = stream.getVideoTracks()[0];
+}catch(e){
+alert("Kamera error");
+}
+}
+
+async function toggleFlash(){
+if(!track) return alert("Nyalain kamera dulu");
+
+let cap = track.getCapabilities();
+if(!cap.torch) return alert("No torch support");
+
+flashOn = !flashOn;
+
+await track.applyConstraints({
+advanced:[{torch:flashOn}]
+});
+}
+
+function toggleStrobe(){
+if(!track) return alert("Nyalain kamera dulu");
+
+let cap = track.getCapabilities();
+if(!cap.torch) return alert("No torch support");
+
+strobe = !strobe;
+
+if(strobe){
+
+let speed = parseInt(document.getElementById("speed").value) || 300;
+if(speed < 50) speed = 50;
+
+strobeInterval = setInterval(async ()=>{
+flashOn = !flashOn;
+await track.applyConstraints({
+advanced:[{torch:flashOn}]
+});
+}, speed);
+
+}else{
+clearInterval(strobeInterval);
+track.applyConstraints({advanced:[{torch:false}]});
+}
+}
+
+function navMsg(){
+let t = document.getElementById("toast");
+t.classList.add("show");
+
+setTimeout(()=>{
+t.classList.remove("show");
+},1500);
+}
+
+</script>
+
+</body>
+</html>
